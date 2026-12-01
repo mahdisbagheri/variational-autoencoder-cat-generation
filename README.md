@@ -46,3 +46,18 @@ Install CUDA-enabled PyTorch, torchvision, NumPy, OpenCV, Pillow, Matplotlib, pa
 ## Limitations and attribution
 
 Reconstruction quality does not establish generative fidelity. No FID, controlled beta sweep or repeated-seed analysis was conducted. Results are from the original experiment. Adapted from academic starter material; verify publication rights for code and data.
+
+## Recorded results visualization
+
+![Recorded experiment comparison](figures/recorded_results.svg)
+
+## Dataset configuration and validation checks
+
+Set `PROJECT_DATA_DIR` to the input directory (standard: `data/`). Run from the repository root.
+
+```bash
+pip install -r requirements.txt
+python -m pytest -q
+```
+
+Tests check notebook syntax and selected model behavior; the full training runs are not part of the test suite.
