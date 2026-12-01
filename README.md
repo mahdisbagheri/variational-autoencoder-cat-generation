@@ -1,15 +1,48 @@
-# Variational Autoencoder for Cat Images
+# Convolutional Variational Autoencoder for Cat Faces
 
-Convolutional VAE for 256×256 RGB images with a 128-dimensional probabilistic latent representation, BCE reconstruction loss and KL regularization.
+A PyTorch convolutional VAE for RGB image reconstruction and unconditional generation from a 128-dimensional Gaussian latent space.
 
-## Recorded results
-| Validation metric | Value |
-|---|---:|
-| PSNR | 26.54 dB |
-| SSIM | 0.7514 |
-| MSE | 0.003162 |
+## Dataset and preprocessing
 
-Trained for 50 epochs on a dataset of 29,843 images. Reconstruction quality exceeded the observed quality of prior-generated samples.
+29,843 cat images, cropped using facial landmarks when available, resized to 256 × 256 and normalized to [0, 1]. The fixed 90/10 split contains 26,859 training and 2,984 validation images.
 
-## Run
-Install PyTorch, torchvision and notebook dependencies. Supply the original trusted cat-image archive using the dataset configuration in `vae.ipynb`. CUDA is required by the current training configuration. Data and checkpoints are not included.
+## Architecture
+
+`RGB image → Convolutional encoder → Mean and log-variance → Reparameterization → Transposed-convolution decoder`
+
+The encoder uses three stride-2 convolutions (32, 64, 128 channels). The decoder reconstructs images with sigmoid output. The objective combines summed pixel binary cross-entropy and analytic KL divergence.
+
+## Training configuration
+
+| Parameter | Value |
+|---|---|
+| Latent dimension | 128 |
+| Optimizer | Adam |
+| Learning rate | 0.001 |
+| Batch size | 8 |
+| Epochs | 50 |
+| KL weight (beta) | 1 |
+
+## Experimental results
+
+| Loss per image | Epoch 1 | Epoch 50 |
+|---|---:|---:|
+| Training total | 113391.108 | 106941.858 |
+| Validation total | 110509.199 | 108357.913 |
+
+Deterministic posterior-mean reconstruction across complete splits:
+
+| Split | MSE | BCE | PSNR (dB) | SSIM |
+|---|---:|---:|---:|---:|
+| Train | 0.001556 | 0.542180 | 28.525 | 0.819531 |
+| Validation | 0.003162 | 0.549150 | 26.536 | 0.751416 |
+
+Reconstructions retain facial structure in many cases, whereas prior-generated samples are substantially blurred and often lack coherent anatomy.
+
+## Getting started
+
+Install CUDA-enabled PyTorch, torchvision, NumPy, OpenCV, Pillow, Matplotlib, pandas, SciPy, scikit-image, tqdm and Jupyter. Open [vae.ipynb](vae.ipynb). Supply the trusted cat ZIP at `checkpoints/vae_q4/dataset/cat_dataset.zip` or configure the notebook's dataset path. Data and trained weights are not included.
+
+## Limitations and attribution
+
+Reconstruction quality does not establish generative fidelity. No FID, controlled beta sweep or repeated-seed analysis was conducted. Results are from the original experiment. Adapted from academic starter material; verify publication rights for code and data.
